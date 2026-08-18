@@ -4,13 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/widgets/pill_chip.dart';
-import '../../../core/widgets/app_loading_indicator.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_error_view.dart';
 import '../widgets/anime_grid_card.dart';
 import '../../../models/anime_models.dart';
 import '../../../providers/season_provider.dart';
 import '../../../providers/watchlist_provider.dart';
+import '../widgets/genre_filter_bar.dart';
+import '../../../core/widgets/anime_grid_shimmer.dart';
 
 class SeasonScreen extends StatefulWidget {
   const SeasonScreen({super.key});
@@ -21,7 +22,7 @@ class SeasonScreen extends StatefulWidget {
 
 class _SeasonScreenState extends State<SeasonScreen> {
   // Data Dummy Sementara (Genre)
-  final List<String> _dummyGenres = [
+  final List<String> _Genres = [
     "All Shows",
     "Action",
     "Adventure",
@@ -32,7 +33,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     "Mystery",
     "Drama",
     "Slice of Life",
-    "Sci-Fi"
+    "Sci-Fi",
   ];
   // String _selectedGenre = "All Shows";
 
@@ -76,6 +77,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget build(BuildContext context) {
     // Pantau genre yang sedang dipilih langsung dari Provider
     final selectedGenre = context.watch<SeasonProvider>().selectedGenreFilter;
+    final watchlist = context.watch<WatchlistProvider>().fullWatchlist;
     return Scaffold(
       backgroundColor: AppColors.background,
 
@@ -112,26 +114,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. GENRE FILTER BAR (Sticky di bawah AppBar)
-          SizedBox(
-            height: 60,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              itemCount: _dummyGenres.length,
-              itemBuilder: (context, index) {
-                final genre = _dummyGenres[index];
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: PillChip(
-                    label: genre,
-                    isSelected: genre == selectedGenre,
-                    onTap: () {
-                      context.read<SeasonProvider>().setGenreFilter(genre);
-                    },
-                  ),
-                );
-              },
-            ),
+          GenreFilterBar(
+            genres: _Genres,
+            selectedGenre: selectedGenre,
+            onGenreSelected: (genre) =>
+                context.read<SeasonProvider>().setGenreFilter(genre),
           ),
 
           // 2. Konten Utama
@@ -147,7 +134,23 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 builder: (context, season, child) {
                   // A. Kondisi Loading: Tampilkan Spinner
                   if (season.isLoading && season.filteredAnimeList.isEmpty) {
-                    return const AppLoadingIndicator();
+                    return GridView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 16,
+                            childAspectRatio: 0.55,
+                          ),
+                      itemCount: 6,
+                      itemBuilder: (context, index) {
+                        return const AnimeGridShimmer();
+                      },
+                    );
                   }
 
                   // B. Kondisi Error
@@ -188,9 +191,23 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     itemCount: animeList.length,
                     itemBuilder: (context, index) {
                       final anime = animeList[index];
+                      final isAlreadySaved = watchlist.any(
+                        (item) => item.malId == anime.malId,
+                      );
                       return AnimeGridCard(
                         anime: anime,
+                        isSaved: isAlreadySaved,
                         onAddTap: () {
+                          if (isAlreadySaved) {
+                            AppSnackBar.show(
+                              context,
+                              message:
+                                  'This anime is already in your Watchlist',
+                              type: SnackBarType.info,
+                            );
+                            return;
+                          }
+
                           final uid = FirebaseAuth.instance.currentUser?.uid;
                           if (uid != null) {
                             try {
@@ -201,34 +218,19 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                     anime,
                                     WatchStatus.planToWatch,
                                   );
-
                               // Peringatan visual kecil (SnackBar) bahwa anime berhasil disimpan
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    '${anime.title} added watchlist!',
-                                    style: TextStyle(
-                                      color: Colors.white
-                                    ),
-                                  ),
-                                  backgroundColor: AppColors.surface,
-                                  duration: const Duration(seconds: 1),
-                                ),
+                              AppSnackBar.show(
+                                context,
+                                message: '${anime.title} added to watchlist',
+                                type: SnackBarType.success,
                               );
                             } catch (e) {
                               // Jika Gagal simpan ke Firebase
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'Failed to add anime: $e',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    backgroundColor: Colors.redAccent,
-                                    duration: const Duration(seconds: 3),
-                                  ),
+                                AppSnackBar.show(
+                                  context,
+                                  message: 'Failed to add anime: $e',
+                                  type: SnackBarType.error,
                                 );
                               }
                             }

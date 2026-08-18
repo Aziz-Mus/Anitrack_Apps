@@ -8,6 +8,8 @@ import '../../../core/widgets/primary_button.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../navigation/main_nav_wrapper.dart';
 import 'signup_screen.dart';
+import '../../../core/utils/validators.dart';
+import '../../../core/widgets/app_snackbar.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -59,11 +61,10 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       } else {
         // GAGAL : Munculkan pesan error warna merah di bawah layar (SnackBar)
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(authProvider.errorMessage!),
-            backgroundColor: Colors.redAccent,
-          ),
+        AppSnackBar.show(
+          context,
+          message: '${authProvider.errorMessage}',
+          type: SnackBarType.error
         );
       }
     }
@@ -106,15 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   hintText: 'Email Address',
                   controller: _emailController,
                   prefixIcon: Icons.email_outlined,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Email cannot be empty';
-                    }
-                    if (!value.contains('@')) {
-                      return 'Invalid email format';
-                    }
-                    return null;
-                  },
+                  validator: Validators.email,
                 ),
                 const SizedBox(height: 20),
 
@@ -124,15 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: _passwordController,
                   prefixIcon: Icons.lock_outline,
                   obscureText: true,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Password cannot be empty';
-                    }
-                    if (value.length < 8) {
-                      return 'Password must be at least 8 characters long';
-                    }
-                    return null;
-                  },
+                  validator: Validators.password,
                 ),
 
                 // LUPA PASSWORD (UX Tambahan)
@@ -155,7 +140,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     builder: (context, auth, child) {
                       return PrimaryButton(
                         label: 'Login',
-                        isLoading: auth.isLoading, // Spinner putar otomatis saat true
+                        isLoading:
+                            auth.isLoading, // Spinner putar otomatis saat true
                         onPressed: _handleLogin,
                       );
                     },

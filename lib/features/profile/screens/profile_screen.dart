@@ -1,9 +1,12 @@
+import 'package:anitrack/core/widgets/app_confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../widgets/completion_ring.dart';
 import '../widgets/episode_breakdown_bar.dart';
+import '../widgets/profile_header.dart';
+import '../widgets/stat_summary_box.dart';
 
 import '../../../providers/auth_provider.dart';
 import '../../../providers/profile_provider.dart';
@@ -20,34 +23,9 @@ class ProfileScreen extends StatelessWidget {
 
     // menentukan nama & email (fallback jika data null)
     // Gunakan profile.userProfile?.username dari Firestore, karena user?.displayName seringkali null jika mendaftar dengan email/password
-    final displayName = profile.userProfile?.username ?? user?.displayName ?? 'Anime Watcher';
+    final displayName =
+        profile.userProfile?.username ?? user?.displayName ?? 'Anime Watcher';
     final email = user?.email ?? 'user@anitrack.com';
-
-    // DEBUG: Jika masih loading, tampilkan loading indicator
-    if (profile.isLoading) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    // DEBUG: Jika ada error saat fetch, tampilkan errornya
-    if (profile.errorMessage != null) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Text(
-              'Error fetch profile:\n${profile.errorMessage}',
-              style: const TextStyle(color: Colors.redAccent),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      );
-    }
-
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -71,9 +49,18 @@ class ProfileScreen extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
             tooltip: 'Logout',
-            onPressed: () async {
-              // Panggil fungsi logout dari AuthProvider
-              await context.read<AuthProvider>().logout();
+            onPressed: () {
+              AppConfirmDialog.show(
+                context: context,
+                title: 'Logout Account',
+                message: 'Are you sure want to log out of your account?',
+                confirmLabel: 'Logout',
+                icon: Icons.logout_rounded,
+                iconColor: Colors.redAccent,
+                onConfirm: () async {
+                  await context.read<AuthProvider>().logout();
+                },
+              );
             },
           ),
         ],
@@ -85,49 +72,21 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             // Header Profil
-            Row(
-              children: [
-                const CircleAvatar(
-                  radius: 35,
-                  backgroundColor: AppColors.surface,
-                  backgroundImage: NetworkImage(
-                    'https://api.dicebear.com/7.x/avataaars/png?seed=Felix',
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        displayName,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        email,
-                        style: TextStyle(
-                          color: AppColors.textSecondary.withValues(alpha: 0.8),
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            ProfileHeader(displayName: displayName, email: email),
 
             const SizedBox(height: 20),
             // Kotak Ringkasan (Stat Summary Box)
             Row(
               children: [
-                _buildStatBox('Total Anime', profile.totalAnime.toString()),
+                StatSummaryBox(
+                  title: 'Total Anime',
+                  value: profile.totalAnime.toString(),
+                ),
                 const SizedBox(width: 16),
-                _buildStatBox('Total Episode', profile.totalEpisodeWatched.toString()),
+                StatSummaryBox(
+                  title: 'Total Episode',
+                  value: profile.totalEpisodeWatched.toString(),
+                ),
               ],
             ),
             const SizedBox(height: 40),
@@ -182,7 +141,7 @@ class ProfileScreen extends StatelessWidget {
                     value: profile.droppedCount,
                     maxValue: profile.totalAnime > 0 ? profile.totalAnime : 1,
                     barColor: Colors.redAccent,
-                  )
+                  ),
                 ],
               ),
             ),
@@ -192,37 +151,4 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-Widget _buildStatBox(String title, String value) {
-  return Expanded(
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.primaryAccent,
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }

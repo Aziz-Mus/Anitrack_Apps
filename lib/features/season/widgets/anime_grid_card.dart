@@ -5,11 +5,13 @@ import '../../../models/anime_models.dart';
 class AnimeGridCard extends StatelessWidget {
   final AnimeModels anime;
   final VoidCallback onAddTap;
+  final bool isSaved;
 
   const AnimeGridCard({
     super.key,
     required this.anime,
     required this.onAddTap,
+    this.isSaved = false,
   });
 
   @override
@@ -110,12 +112,13 @@ class AnimeGridCard extends StatelessWidget {
                     onTap: onAddTap,
                     child: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primaryAccent,
-                        shape: BoxShape.circle
+                      decoration: BoxDecoration(
+                        color: isSaved ? AppColors.success : AppColors.primaryAccent,
+                        shape: BoxShape.circle,
+                        // border: isSaved ? Border.all(color: AppColors.success.withValues(alpha: 0.5)) : null
                       ),
-                      child: const Icon(
-                        Icons.add,
+                      child: Icon(
+                        isSaved ? Icons.bookmark_added : Icons.add,
                         color: Colors.white,
                         size: 20,
                       ),

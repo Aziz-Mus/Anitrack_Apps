@@ -18,10 +18,10 @@ This project uses Firebase. The configuration files are hidden for security reas
 
 ### Phase 1: UI/UX Safety & Polish (Refining Current Screens)
 
-- Step 1: Create a custom SnackBar widget (Success/Error/Info).
-- Step 2: Create a Logout Confirmation Dialog (to prevent accidental taps).
-- Step 3: Add a "Saved" indicator to `season_screen` (change the "+" icon to "✓" if the item is already in the Watchlist to prevent spamming).
-- Step 4: Add a Shimmer Loading effect (replacing the spinning loading icon).
+- Step 1: Create a custom SnackBar widget (Success/Error/Info). ✅
+- Step 2: Create a Logout Confirmation Dialog (to prevent accidental taps). ✅
+- Step 3: Add a "Saved" indicator to `season_screen` (change the "+" icon to "✓" if the item is already in the Watchlist to prevent spamming). ✅
+- Step 4: Add a Shimmer Loading effect (replacing the spinning loading icon). ✅
 
 ### Phase 2: The Deep Dive (Exploring New Features)
 

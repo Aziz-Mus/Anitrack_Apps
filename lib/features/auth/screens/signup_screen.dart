@@ -1,3 +1,5 @@
+import 'package:anitrack/core/utils/validators.dart';
+import 'package:anitrack/core/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -54,11 +56,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         );
         // GAGAL
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(authProvider.errorMessage!),
-            backgroundColor: Colors.redAccent,
-          ),
+        AppSnackBar.show(
+          context,
+          message: '${authProvider.errorMessage}',
+          type: SnackBarType.error
         );
       }
     }
@@ -113,15 +114,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   hintText: "Username",
                   controller: _usernameController,
                   prefixIcon: Icons.person_outline,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Username must be field';
-                    }
-                    if (value.length < 3) {
-                      return 'Username must be at least 3 characters long';
-                    }
-                    return null;
-                  },
+                  validator: Validators.username,
                 ),
                 const SizedBox(height: 20),
 
@@ -130,15 +123,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   hintText: "Email Address",
                   controller: _emailController,
                   prefixIcon: Icons.email_outlined,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Email must be field";
-                    }
-                    if (!value.contains('@')) {
-                      return 'The email format must include @';
-                    }
-                    return null;
-                  },
+                  validator: Validators.password,
                 ),
                 const SizedBox(height: 20),
 
@@ -148,15 +133,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   controller: _passwordController,
                   prefixIcon: Icons.lock_outline,
                   obscureText: true,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Password must be field';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 8 character';
-                    }
-                    return null;
-                  },
+                  validator: Validators.password,
                 ),
                 const SizedBox(height: 48),
 
